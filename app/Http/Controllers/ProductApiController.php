@@ -2,105 +2,51 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product;
+use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\UpdateProductRequest;
+use App\Services\ProductService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Product;
 
 class ProductApiController extends Controller
 {
-    /**
-     * Display a listing of the products.
-     */
+    public function __construct(
+        private ProductService $productService
+    ) {}
+
     public function index()
     {
-        $products = Product::all();
+        $products = $this->productService->getAll();
         return response()->json($products);
     }
 
-    /**
-     * Store a newly created product in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreProductRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'author' => 'required|string|max:255',
-            'isbn' => 'nullable|string|max:20',
-            'genre' => 'required|string|max:100',
-            'price' => 'required|numeric',
-            'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240',
-        ]);
-
-        $data = $validated;
-
-        if ($request->hasFile('image')) {
-            $imageName = time().'.'.$request->image->extension();
-            $request->image->move(public_path('images'), $imageName);
-            $data['image'] = 'images/'.$imageName;
-        }
-
-        $product = Product::create($data);
-
+        $product = $this->productService->create($request);
         return response()->json([
             'message' => 'Product created successfully',
             'product' => $product
         ], 201);
     }
 
-    /**
-     * Display the specified product.
-     */
     public function show(Product $product)
     {
+        $product = $this->productService->getById($product);
         return response()->json($product);
     }
 
-    /**
-     * Update the specified product in storage.
-     */
-    public function update(Request $request, Product $product)
+    public function update(UpdateProductRequest $request, Product $product)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'author' => 'required|string|max:255',
-            'isbn' => 'nullable|string|max:20',
-            'genre' => 'required|string|max:100',
-            'price' => 'required|numeric',
-            'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:10240',
-        ]);
-
-        $data = $validated;
-
-        if ($request->hasFile('image')) {
-            if ($product->image && file_exists(public_path($product->image))) {
-                unlink(public_path($product->image));
-            }
-            $imageName = time().'.'.$request->image->extension();
-            $request->image->move(public_path('images'), $imageName);
-            $data['image'] = 'images/'.$imageName;
-        }
-
-        $product->update($data);
-
+        $product = $this->productService->update($request, $product);
         return response()->json([
             'message' => 'Product updated successfully',
             'product' => $product
         ]);
     }
 
-    /**
-     * Remove the specified product from storage.
-     */
     public function destroy(Product $product)
     {
-        if ($product->image && file_exists(public_path($product->image))) {
-            unlink(public_path($product->image));
-        }
-        
-        $product->delete();
-
+        $this->productService->delete($product);
         return response()->json([
             'message' => 'Product deleted successfully'
         ]);
