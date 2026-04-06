@@ -10,9 +10,7 @@ use Illuminate\Validation\ValidationException;
 
 class ApiController extends Controller
 {
-    /**
-     * Register a new user.
-     */
+   
     public function register(Request $request)
     {
         $request->validate([

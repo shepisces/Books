@@ -8,32 +8,21 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        
         $products = Product::all();
         return view('products.index', compact('products'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
         $products = Product::all();
         return view('products.create', compact('products'));
     }
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'author' => 'required|string|max:255',
@@ -57,17 +46,12 @@ class ProductController extends Controller
         return redirect()->route('products.index')->with('success', 'Book added successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
+
     public function show(Product $product)
     {
         return view('products.show', compact('product'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Product $product)
     {
         //
@@ -75,9 +59,6 @@ class ProductController extends Controller
         return view('products.edit', compact('product'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Product $product)
     {
         $validated = $request->validate([
@@ -107,9 +88,7 @@ class ProductController extends Controller
         return redirect()->route('products.index')->with('success', 'Book updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+
     public function destroy(Product $product)
     {
         $product->delete();
